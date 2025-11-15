@@ -1,0 +1,1315 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Kleber Carros – Estoque de Veículos</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --kc-primary: #005baa;
+      --kc-primary-dark: #004178;
+      --kc-secondary: #f97316;
+      --kc-bg-page: #f4f5f7;
+      --kc-bg-header-top: #0f172a;
+      --kc-bg-header: #ffffff;
+      --kc-bg-card: #ffffff;
+      --kc-border: #d1d5db;
+      --kc-text-main: #111827;
+      --kc-text-soft: #6b7280;
+      --kc-radius-lg: 10px;
+      --kc-shadow-soft: 0 8px 20px rgba(15, 23, 42, 0.12);
+      --kc-transition: 0.18s ease-out;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--kc-bg-page);
+      color: var(--kc-text-main);
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    a:focus-visible,
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible {
+      outline: 2px solid var(--kc-primary);
+      outline-offset: 2px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 0 1rem;
+    }
+
+    header {
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.18);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--kc-bg-header);
+    }
+
+    .topbar {
+      background: var(--kc-bg-header-top);
+      color: #e5e7eb;
+      font-size: 0.8rem;
+    }
+
+    .topbar-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.35rem 1rem;
+      gap: 0.75rem;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .topbar-left span {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .topbar-left span::before {
+      content: "⏰";
+      font-size: 0.8rem;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .topbar-right span {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .topbar-right span.phone::before {
+      content: "📞";
+    }
+
+    .topbar-right span.whats::before {
+      content: "💬";
+    }
+
+    .topbar-badge {
+      background: rgba(34, 197, 94, 0.15);
+      border-radius: 999px;
+      padding: 0.15rem 0.6rem;
+      border: 1px solid rgba(34, 197, 94, 0.5);
+      font-size: 0.7rem;
+    }
+
+    .main-nav {
+      padding: 0.65rem 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .logo-mark {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 20%, #ffffff 0, #e5e7eb 35%, #9ca3af 100%);
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--kc-primary-dark);
+      font-weight: 800;
+      font-size: 1.2rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .logo-mark::after {
+      content: "";
+      position: absolute;
+      bottom: 6px;
+      width: 70%;
+      height: 10px;
+      border-radius: 999px;
+      border: 2px solid var(--kc-primary-dark);
+    }
+
+    .logo-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.1;
+    }
+
+    .logo-text span:first-child {
+      font-weight: 700;
+      font-size: 1.15rem;
+      color: var(--kc-primary-dark);
+    }
+
+    .logo-text span:last-child {
+      font-size: 0.75rem;
+      color: var(--kc-text-soft);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.9rem;
+    }
+
+    .nav-links a,
+    .nav-links button {
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: transparent;
+      cursor: pointer;
+      font: inherit;
+      padding: 0.35rem 0.8rem;
+      color: var(--kc-text-soft);
+      transition: background var(--kc-transition), color var(--kc-transition), border-color var(--kc-transition), transform var(--kc-transition);
+    }
+
+    .nav-links a:hover,
+    .nav-links button:hover {
+      background: rgba(15, 23, 42, 0.04);
+      color: var(--kc-primary-dark);
+    }
+
+    .nav-links .btn-primary {
+      background: var(--kc-secondary);
+      color: #fff;
+      border-color: var(--kc-secondary);
+      font-weight: 600;
+      box-shadow: 0 8px 18px rgba(249, 115, 22, 0.35);
+    }
+
+    .nav-links .btn-primary:hover {
+      background: #ea580c;
+      transform: translateY(-1px);
+    }
+
+    @media (max-width: 880px) {
+      .nav-links {
+        display: none;
+      }
+    }
+
+    main {
+      padding: 1.5rem 0 3rem;
+    }
+
+    .hero {
+      margin-bottom: 1.5rem;
+    }
+
+    .hero-inner {
+      background: linear-gradient(120deg, #0f172a 0%, #1f2937 35%, #0f172a 60%, #111827 100%);
+      border-radius: var(--kc-radius-lg);
+      padding: 1.5rem 1.3rem;
+      box-shadow: var(--kc-shadow-soft);
+      color: #e5e7eb;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-inner::after {
+      content: "";
+      position: absolute;
+      right: -40px;
+      top: 10px;
+      width: 260px;
+      height: 130px;
+      border-radius: 999px;
+      border: 4px solid rgba(249, 250, 251, 0.12);
+      box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.4);
+      opacity: 0.6;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.1fr);
+      gap: 1.3rem;
+      align-items: center;
+    }
+
+    @media (max-width: 880px) {
+      .hero-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .hero-inner::after {
+        display: none;
+      }
+    }
+
+    .hero-text {
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.18rem 0.6rem;
+      border-radius: 999px;
+      border: 1px solid rgba(249, 250, 251, 0.35);
+      background: rgba(15, 23, 42, 0.35);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 0.75rem;
+    }
+
+    .hero-title {
+      font-size: 1.7rem;
+      margin: 0 0 0.4rem;
+    }
+
+    .hero-title span {
+      color: var(--kc-secondary);
+    }
+
+    .hero-subtitle {
+      margin: 0 0 0.9rem;
+      font-size: 0.95rem;
+      color: #cbd5f5;
+    }
+
+    .hero-bullets {
+      display: grid;
+      gap: 0.35rem;
+      font-size: 0.85rem;
+      color: #cbd5f5;
+      margin-bottom: 0.9rem;
+    }
+
+    .hero-bullets span {
+      display: inline-flex;
+      gap: 0.3rem;
+      align-items: flex-start;
+    }
+
+    .hero-bullets span::before {
+      content: "✓";
+      color: #22c55e;
+      font-size: 0.85rem;
+      margin-top: 0.05rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.5rem;
+    }
+
+    .btn {
+      border-radius: 999px;
+      border: 1px solid transparent;
+      padding: 0.5rem 1.1rem;
+      font: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      transition: background var(--kc-transition), color var(--kc-transition), border-color var(--kc-transition), transform var(--kc-transition), box-shadow var(--kc-transition);
+    }
+
+    .btn-primary-main {
+      background: var(--kc-secondary);
+      color: #fff;
+      border-color: var(--kc-secondary);
+      font-weight: 600;
+      box-shadow: 0 10px 24px rgba(249, 115, 22, 0.45);
+    }
+
+    .btn-primary-main:hover {
+      background: #ea580c;
+      transform: translateY(-1px);
+    }
+
+    .btn-ghost-light {
+      background: transparent;
+      border-color: rgba(148, 163, 184, 0.5);
+      color: #e5e7eb;
+      font-size: 0.85rem;
+      padding-inline: 0.9rem;
+    }
+
+    .btn-ghost-light:hover {
+      background: rgba(15, 23, 42, 0.4);
+    }
+
+    .hero-legend {
+      font-size: 0.8rem;
+      color: #e5e7eb;
+      opacity: 0.9;
+    }
+
+    .hero-legend strong {
+      color: #facc15;
+    }
+
+    .filters-card {
+      background: #ffffff;
+      border-radius: var(--kc-radius-lg);
+      padding: 1rem 1rem 0.9rem;
+      box-shadow: var(--kc-shadow-soft);
+      position: relative;
+      z-index: 1;
+    }
+
+    .filters-header {
+      margin-bottom: 0.7rem;
+    }
+
+    .filters-header h2 {
+      margin: 0;
+      font-size: 1rem;
+      color: var(--kc-primary-dark);
+    }
+
+    .filters-header p {
+      margin: 0.15rem 0 0;
+      font-size: 0.8rem;
+      color: var(--kc-text-soft);
+    }
+
+    .filters-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.7rem;
+      margin-bottom: 0.7rem;
+      font-size: 0.86rem;
+    }
+
+    @media (max-width: 640px) {
+      .filters-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.18rem;
+    }
+
+    .field label {
+      font-size: 0.78rem;
+      color: var(--kc-text-soft);
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      border-radius: 6px;
+      border: 1px solid var(--kc-border);
+      background: #f9fafb;
+      padding: 0.4rem 0.6rem;
+      font-size: 0.86rem;
+      font-family: inherit;
+      color: var(--kc-text-main);
+    }
+
+    .field input::placeholder,
+    .field textarea::placeholder {
+      color: #9ca3af;
+    }
+
+    .filters-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.5rem;
+    }
+
+    .btn-sm {
+      padding: 0.35rem 0.85rem;
+      font-size: 0.8rem;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border-color: var(--kc-border);
+      color: var(--kc-text-soft);
+    }
+
+    .btn-ghost:hover {
+      background: #f3f4f6;
+      color: var(--kc-text-main);
+    }
+
+    .btn-primary {
+      background: var(--kc-primary);
+      color: #fff;
+      border-color: var(--kc-primary);
+      font-weight: 600;
+    }
+
+    .btn-primary:hover {
+      background: var(--kc-primary-dark);
+    }
+
+    .filters-footer {
+      margin-top: 0.5rem;
+      font-size: 0.78rem;
+      color: var(--kc-text-soft);
+      display: flex;
+      justify-content: space-between;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .filters-footer span.badge {
+      background: #eff6ff;
+      border-radius: 999px;
+      padding: 0.15rem 0.55rem;
+      border: 1px solid #bfdbfe;
+      font-size: 0.74rem;
+      color: #1d4ed8;
+    }
+
+    .results-section {
+      margin-top: 1.8rem;
+    }
+
+    .results-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 0.7rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .results-header h2 {
+      margin: 0;
+      font-size: 1.1rem;
+      color: #111827;
+    }
+
+    .results-subtitle {
+      margin: 0.1rem 0 0;
+      font-size: 0.8rem;
+      color: var(--kc-text-soft);
+    }
+
+    .results-status {
+      font-size: 0.8rem;
+      color: var(--kc-text-soft);
+    }
+
+    .results-status span {
+      font-weight: 600;
+      color: var(--kc-primary-dark);
+    }
+
+    .status-live {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      border: 0;
+      margin: -1px;
+      clip: rect(0, 0, 0, 0);
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    .loading-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.7rem;
+      font-size: 0.8rem;
+      color: var(--kc-text-soft);
+    }
+
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      border: 2px solid #e5e7eb;
+      border-top-color: var(--kc-primary);
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .cars-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 0.9rem;
+    }
+
+    .car-card {
+      background: var(--kc-bg-card);
+      border-radius: var(--kc-radius-lg);
+      border: 1px solid var(--kc-border);
+      box-shadow: var(--kc-shadow-soft);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: transform var(--kc-transition), box-shadow var(--kc-transition), border-color var(--kc-transition);
+    }
+
+    .car-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 26px rgba(15, 23, 42, 0.18);
+      border-color: rgba(59, 130, 246, 0.75);
+    }
+
+    .car-media {
+      height: 160px;
+      background: linear-gradient(135deg, #0f172a 0%, #1f2937 40%, #0f172a 100%);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .car-media::after {
+      content: "FOTO ILUSTRATIVA";
+      position: absolute;
+      bottom: 6px;
+      right: 8px;
+      font-size: 0.7rem;
+      color: rgba(249, 250, 251, 0.8);
+      background: rgba(15, 23, 42, 0.6);
+      padding: 0.1rem 0.4rem;
+      border-radius: 999px;
+    }
+
+    .car-silhouette {
+      width: 85%;
+      height: 60px;
+      border-radius: 999px;
+      border: 3px solid #f9fafb;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
+      position: relative;
+    }
+
+    .car-silhouette::before {
+      content: "";
+      position: absolute;
+      top: -10px;
+      left: 20%;
+      width: 36%;
+      height: 10px;
+      border-radius: 999px 999px 0 0;
+      border: 3px solid #f9fafb;
+      border-bottom: none;
+    }
+
+    .car-tag {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: rgba(249, 250, 251, 0.9);
+      border-radius: 999px;
+      padding: 0.15rem 0.6rem;
+      font-size: 0.7rem;
+      color: #16a34a;
+      border: 1px solid #bbf7d0;
+    }
+
+    .car-body {
+      padding: 0.7rem 0.75rem 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .car-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.5rem;
+    }
+
+    .car-model {
+      font-weight: 600;
+      font-size: 0.96rem;
+      color: #111827;
+    }
+
+    .car-year {
+      font-size: 0.78rem;
+      color: var(--kc-text-soft);
+    }
+
+    .car-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.3rem 0.5rem;
+      font-size: 0.78rem;
+      color: var(--kc-text-soft);
+    }
+
+    .car-meta-pill {
+      background: #f3f4f6;
+      border-radius: 999px;
+      padding: 0.16rem 0.5rem;
+    }
+
+    .car-price-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.4rem;
+      margin-top: 0.1rem;
+    }
+
+    .car-price-main {
+      font-weight: 700;
+      font-size: 1rem;
+      color: #15803d;
+    }
+
+    .car-price-note {
+      font-size: 0.75rem;
+      color: var(--kc-text-soft);
+      text-align: right;
+    }
+
+    .car-actions {
+      margin-top: 0.4rem;
+      display: flex;
+      gap: 0.4rem;
+    }
+
+    .btn-outline {
+      flex: 1;
+      border-radius: 999px;
+      border: 1px solid var(--kc-border);
+      background: #f9fafb;
+      color: var(--kc-text-soft);
+      font-size: 0.8rem;
+      padding: 0.32rem 0.6rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.3rem;
+      transition: background var(--kc-transition), color var(--kc-transition), border-color var(--kc-transition), transform var(--kc-transition);
+    }
+
+    .btn-outline:hover {
+      background: #e5e7eb;
+      color: var(--kc-text-main);
+      transform: translateY(-1px);
+    }
+
+    .btn-outline.primary {
+      background: var(--kc-primary);
+      border-color: var(--kc-primary);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .btn-outline.primary:hover {
+      background: var(--kc-primary-dark);
+    }
+
+    .empty-state {
+      border-radius: var(--kc-radius-lg);
+      border: 1px dashed var(--kc-border);
+      padding: 1rem;
+      background: #f9fafb;
+      text-align: center;
+      font-size: 0.9rem;
+      color: var(--kc-text-soft);
+    }
+
+    .empty-state strong {
+      color: #b91c1c;
+    }
+
+    footer {
+      border-top: 1px solid var(--kc-border);
+      background: #ffffff;
+      padding: 1.4rem 0 2rem;
+      font-size: 0.82rem;
+      color: var(--kc-text-soft);
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.6fr) minmax(0, 1.4fr);
+      gap: 1.2rem;
+    }
+
+    @media (max-width: 720px) {
+      .footer-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .contact-card {
+      background: #f9fafb;
+      border-radius: var(--kc-radius-lg);
+      padding: 0.9rem 1rem;
+      border: 1px solid var(--kc-border);
+    }
+
+    .contact-card h3 {
+      margin: 0 0 0.45rem;
+      font-size: 0.98rem;
+      color: var(--kc-primary-dark);
+    }
+
+    .contact-card p {
+      margin: 0 0 0.7rem;
+      font-size: 0.82rem;
+      color: var(--kc-text-soft);
+    }
+
+    .contact-grid {
+      display: grid;
+      gap: 0.55rem;
+    }
+
+    .contact-grid .field textarea {
+      min-height: 80px;
+      resize: vertical;
+    }
+
+    .contact-footer {
+      margin-top: 0.6rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    .contact-feedback {
+      font-size: 0.78rem;
+    }
+
+    .contact-feedback.success {
+      color: #15803d;
+    }
+
+    .contact-feedback.error {
+      color: #b91c1c;
+    }
+
+    .footer-note {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 0.4rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="topbar">
+      <div class="container topbar-inner">
+        <div class="topbar-left">
+          <span>Atendimento: Seg a Sáb, 8h às 18h</span>
+        </div>
+        <div class="topbar-right">
+          <span class="phone">(48) 0000-0000</span>
+          <span class="whats">WhatsApp: (48) 9 0000-0000</span>
+          <span class="topbar-badge">Veículos revisados e com garantia</span>
+        </div>
+      </div>
+    </div>
+    <div class="container">
+      <nav class="main-nav" aria-label="Navegação principal">
+        <a href="#inicio" class="logo">
+          <div class="logo-mark" aria-hidden="true">K</div>
+          <div class="logo-text">
+            <span>Kleber Carros</span>
+            <span>Compra e venda de veículos</span>
+          </div>
+        </a>
+        <div class="nav-links">
+          <a href="#inicio">Início</a>
+          <a href="#estoque">Estoque</a>
+          <a href="#como-funciona">Como funciona</a>
+          <a href="#contato">Contato</a>
+          <button class="btn-primary" type="button" onclick="document.getElementById('contato').scrollIntoView({behavior:'smooth'})">
+            Simular financiamento
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="inicio">
+    <div class="container">
+      <section class="hero">
+        <div class="hero-inner">
+          <div class="hero-grid">
+            <div class="hero-text">
+              <div class="hero-kicker">
+                Facilidade na hora de escolher
+              </div>
+              <h1 class="hero-title">
+                Encontre o carro certo com <span>informação clara</span> e sem confusão.
+              </h1>
+              <p class="hero-subtitle" id="como-funciona">
+                Filtros simples, preço em destaque, dados importantes visíveis e contato direto com a loja.
+              </p>
+              <div class="hero-bullets">
+                <span>Veja rapidamente modelo, ano, quilometragem e valor de cada carro.</span>
+                <span>Evite erros com filtros objetivos e mensagens claras.</span>
+                <span>Peça mais detalhes ou simule seu financiamento em um clique.</span>
+              </div>
+              <div class="hero-actions">
+                <button class="btn btn-primary-main" type="button" onclick="document.getElementById('estoque').scrollIntoView({behavior:'smooth'})">
+                  Ver estoque completo
+                </button>
+                <button class="btn btn-ghost-light" type="button" onclick="document.getElementById('contato').scrollIntoView({behavior:'smooth'})">
+                  Falar com vendedor
+                </button>
+              </div>
+              <p class="hero-legend">
+                <strong>Dica:</strong> comece usando apenas 1 filtro (por exemplo, tipo de veículo) e depois refine pela faixa de preço.
+              </p>
+            </div>
+
+            <aside class="filters-card" aria-label="Filtros para busca de veículos">
+              <div class="filters-header">
+                <h2>Filtre seu próximo carro</h2>
+                <p>Preencha apenas o que fizer sentido para você.</p>
+              </div>
+              <form id="filtersForm">
+                <div class="filters-grid">
+                  <div class="field">
+                    <label for="searchTerm">Modelo ou palavra-chave</label>
+                    <input id="searchTerm" type="text" placeholder="Ex.: Onix, Corolla, SUV" />
+                  </div>
+                  <div class="field">
+                    <label for="type">Tipo de veículo</label>
+                    <select id="type">
+                      <option value="">Todos</option>
+                      <option value="Hatch">Hatch</option>
+                      <option value="Sedan">Sedan</option>
+                      <option value="SUV">SUV</option>
+                      <option value="Pickup">Picape</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="minPrice">Preço mínimo (R$)</label>
+                    <input id="minPrice" type="number" min="0" step="1000" placeholder="Ex.: 40000" />
+                  </div>
+                  <div class="field">
+                    <label for="maxPrice">Preço máximo (R$)</label>
+                    <input id="maxPrice" type="number" min="0" step="1000" placeholder="Ex.: 90000" />
+                  </div>
+                </div>
+                <div class="filters-actions">
+                  <button type="button" class="btn btn-ghost btn-sm" id="clearFiltersBtn">
+                    Limpar filtros
+                  </button>
+                  <button type="submit" class="btn btn-primary btn-sm">
+                    Buscar carros
+                  </button>
+                </div>
+                <div class="filters-footer">
+                  <span class="badge">Filtros em português simples, sem termos técnicos.</span>
+                  <span>Resultados aparecem logo abaixo com o total encontrado.</span>
+                </div>
+              </form>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <section class="results-section" id="estoque" aria-label="Lista de veículos">
+        <header class="results-header">
+          <div>
+            <h2>Estoque de veículos</h2>
+            <p class="results-subtitle" id="resultsSubtitle">
+              Confira abaixo os veículos de acordo com a sua busca.
+            </p>
+          </div>
+          <p class="results-status">
+            <span id="resultsCount">0</span> veículos encontrados
+          </p>
+        </header>
+
+        <div class="status-live" id="liveStatus" aria-live="polite">
+          Carregando lista inicial de veículos...
+        </div>
+
+        <div class="loading-row" id="loadingRow" hidden>
+          <div class="spinner" aria-hidden="true"></div>
+          <span id="loadingMessage">Carregando veículos...</span>
+        </div>
+
+        <div class="cars-grid" id="carsGrid" aria-live="polite"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer id="contato">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="contact-card">
+          <h3>Envie sua mensagem</h3>
+          <p>
+            Preencha seus dados e descreva o tipo de carro que procura. Um vendedor entra em contato em horário comercial.
+          </p>
+          <form id="contactForm">
+            <div class="contact-grid">
+              <div class="field">
+                <label for="contactName">Nome</label>
+                <input id="contactName" type="text" required placeholder="Seu nome completo" />
+              </div>
+              <div class="field">
+                <label for="contactPhone">WhatsApp ou telefone</label>
+                <input id="contactPhone" type="tel" required placeholder="(00) 00000-0000" />
+              </div>
+              <div class="field">
+                <label for="contactMessage">O que você procura?</label>
+                <textarea id="contactMessage" required placeholder="Ex.: Sedan até 80 mil, automático, ano a partir de 2018."></textarea>
+              </div>
+            </div>
+            <div class="contact-footer">
+              <button type="submit" class="btn btn-primary btn-sm">
+                Enviar mensagem
+              </button>
+              <div class="contact-feedback" id="contactFeedback" aria-live="polite"></div>
+            </div>
+          </form>
+        </div>
+        <div class="footer-note">
+          <div>
+            © <span id="currentYear"></span> Kleber Carros – Todos os direitos reservados.
+          </div>
+          <div>
+            Site pensado para ser <strong>fácil de entender</strong>, com <strong>informações em destaque</strong> e
+            <strong>feedback em cada ação</strong>.
+          </div>
+          <div>
+            Em caso de dúvida, entre em contato pelos telefones acima ou faça-nos uma visita.
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const vehicles = [
+      {
+        id: 1,
+        model: "Chevrolet Onix LT 1.0",
+        year: 2020,
+        km: "38.500",
+        price: 67900,
+        type: "Hatch",
+        fuel: "Flex",
+        transmission: "Manual",
+        highlight: "Novo na loja"
+      },
+      {
+        id: 2,
+        model: "Toyota Corolla XEi 2.0",
+        year: 2019,
+        km: "52.300",
+        price: 104900,
+        type: "Sedan",
+        fuel: "Flex",
+        transmission: "Automático",
+        highlight: "Oportunidade"
+      },
+      {
+        id: 3,
+        model: "Hyundai Creta Pulse 1.6",
+        year: 2021,
+        km: "27.800",
+        price: 119900,
+        type: "SUV",
+        fuel: "Flex",
+        transmission: "Automático",
+        highlight: "Perfeito para família"
+      },
+      {
+        id: 4,
+        model: "Volkswagen Saveiro Robust 1.6",
+        year: 2018,
+        km: "68.000",
+        price: 72900,
+        type: "Pickup",
+        fuel: "Flex",
+        transmission: "Manual",
+        highlight: "Ideal para trabalho"
+      },
+      {
+        id: 5,
+        model: "Fiat Argo Drive 1.3",
+        year: 2022,
+        km: "15.400",
+        price: 82900,
+        type: "Hatch",
+        fuel: "Flex",
+        transmission: "Manual",
+        highlight: "Baixa quilometragem"
+      },
+      {
+        id: 6,
+        model: "Jeep Compass Longitude 2.0",
+        year: 2019,
+        km: "61.700",
+        price: 137900,
+        type: "SUV",
+        fuel: "Diesel",
+        transmission: "Automático",
+        highlight: "SUV completo"
+      }
+    ];
+
+    const carsGrid = document.getElementById("carsGrid");
+    const resultsCount = document.getElementById("resultsCount");
+    const liveStatus = document.getElementById("liveStatus");
+    const loadingRow = document.getElementById("loadingRow");
+    const loadingMessage = document.getElementById("loadingMessage");
+    const filtersForm = document.getElementById("filtersForm");
+    const clearFiltersBtn = document.getElementById("clearFiltersBtn");
+    const contactForm = document.getElementById("contactForm");
+    const contactFeedback = document.getElementById("contactFeedback");
+
+    function formatCurrencyBRL(value) {
+      return value.toLocaleString("pt-BR", {
+        style: "currency",
+        currency: "BRL"
+      });
+    }
+
+    function clearGrid() {
+      while (carsGrid.firstChild) {
+        carsGrid.removeChild(carsGrid.firstChild);
+      }
+    }
+
+    function renderVehicles(list) {
+      clearGrid();
+
+      if (!list.length) {
+        const empty = document.createElement("div");
+        empty.className = "empty-state";
+        empty.innerHTML = `
+          <strong>Nenhum veículo encontrado com esses filtros.</strong><br/>
+          Experimente remover algum filtro ou buscar apenas por tipo de veículo.
+        `;
+        carsGrid.appendChild(empty);
+        resultsCount.textContent = "0";
+        return;
+      }
+
+      list.forEach(vehicle => {
+        const card = document.createElement("article");
+        card.className = "car-card";
+        card.setAttribute("aria-label", vehicle.model);
+
+        const media = document.createElement("div");
+        media.className = "car-media";
+        const silhouette = document.createElement("div");
+        silhouette.className = "car-silhouette";
+        media.appendChild(silhouette);
+
+        const tag = document.createElement("div");
+        tag.className = "car-tag";
+        tag.textContent = vehicle.highlight;
+        media.appendChild(tag);
+
+        const body = document.createElement("div");
+        body.className = "car-body";
+
+        const titleRow = document.createElement("div");
+        titleRow.className = "car-title-row";
+        titleRow.innerHTML = `
+          <div class="car-model">${vehicle.model}</div>
+          <div class="car-year">${vehicle.year}</div>
+        `;
+
+        const metaRow = document.createElement("div");
+        metaRow.className = "car-meta-row";
+        metaRow.innerHTML = `
+          <span class="car-meta-pill">${vehicle.type}</span>
+          <span class="car-meta-pill">${vehicle.km} km</span>
+          <span class="car-meta-pill">${vehicle.fuel}</span>
+          <span class="car-meta-pill">${vehicle.transmission}</span>
+        `;
+
+        const priceRow = document.createElement("div");
+        priceRow.className = "car-price-row";
+        priceRow.innerHTML = `
+          <div class="car-price-main">${formatCurrencyBRL(vehicle.price)}</div>
+          <div class="car-price-note">Entrada + parcelas sob medida.</div>
+        `;
+
+        const actions = document.createElement("div");
+        actions.className = "car-actions";
+
+        const btnDetails = document.createElement("button");
+        btnDetails.type = "button";
+        btnDetails.className = "btn-outline";
+        btnDetails.textContent = "Detalhes";
+        btnDetails.addEventListener("click", () => {
+          alert(
+            `Detalhes do veículo:\n\n` +
+            `Modelo: ${vehicle.model}\n` +
+            `Ano: ${vehicle.year}\n` +
+            `Quilometragem: ${vehicle.km} km\n` +
+            `Combustível: ${vehicle.fuel}\n` +
+            `Câmbio: ${vehicle.transmission}\n` +
+            `Preço: ${formatCurrencyBRL(vehicle.price)}\n\n` +
+            `No site real, aqui poderia abrir uma página com mais fotos e informações.`
+          );
+        });
+
+        const btnContact = document.createElement("button");
+        btnContact.type = "button";
+        btnContact.className = "btn-outline primary";
+        btnContact.textContent = "Tenho interesse";
+        btnContact.addEventListener("click", () => {
+          window.scrollTo({ top: document.getElementById("contato").offsetTop - 80, behavior: "smooth" });
+          const msg = document.getElementById("contactMessage");
+          msg.value = `Tenho interesse no ${vehicle.model} ${vehicle.year}, valor ${formatCurrencyBRL(vehicle.price)}.`;
+          msg.focus();
+        });
+
+        actions.appendChild(btnDetails);
+        actions.appendChild(btnContact);
+
+        body.appendChild(titleRow);
+        body.appendChild(metaRow);
+        body.appendChild(priceRow);
+        body.appendChild(actions);
+
+        card.appendChild(media);
+        card.appendChild(body);
+        carsGrid.appendChild(card);
+      });
+
+      resultsCount.textContent = String(list.length);
+    }
+
+    function showLoading(message) {
+      loadingRow.hidden = false;
+      loadingMessage.textContent = message || "Carregando veículos...";
+      liveStatus.textContent = loadingMessage.textContent;
+    }
+
+    function hideLoading() {
+      loadingRow.hidden = true;
+      liveStatus.textContent = "";
+    }
+
+    function applyFilters(event) {
+      if (event) event.preventDefault();
+
+      const term = document.getElementById("searchTerm").value.trim().toLowerCase();
+      const type = document.getElementById("type").value;
+      const minPriceValue = document.getElementById("minPrice").value;
+      const maxPriceValue = document.getElementById("maxPrice").value;
+
+      const minPrice = minPriceValue ? Number(minPriceValue) : null;
+      const maxPrice = maxPriceValue ? Number(maxPriceValue) : null;
+
+      showLoading("Buscando veículos de acordo com os filtros selecionados...");
+
+      setTimeout(() => {
+        const filtered = vehicles.filter(v => {
+          const matchesTerm = term ? v.model.toLowerCase().includes(term) : true;
+          const matchesType = type ? v.type === type : true;
+          const matchesMin = minPrice !== null ? v.price >= minPrice : true;
+          const matchesMax = maxPrice !== null ? v.price <= maxPrice : true;
+          return matchesTerm && matchesType && matchesMin && matchesMax;
+        });
+
+        hideLoading();
+        renderVehicles(filtered);
+
+        if (filtered.length) {
+          liveStatus.textContent = `${filtered.length} veículos encontrados com os filtros selecionados.`;
+        } else {
+          liveStatus.textContent = `Nenhum veículo encontrado com os filtros selecionados.`;
+        }
+      }, 400);
+    }
+
+    filtersForm.addEventListener("submit", applyFilters);
+
+    clearFiltersBtn.addEventListener("click", () => {
+      filtersForm.reset();
+      showLoading("Limpando filtros e carregando todos os veículos...");
+      setTimeout(() => {
+        hideLoading();
+        renderVehicles(vehicles);
+        liveStatus.textContent = "Filtros limpos. Mostrando todos os veículos.";
+      }, 350);
+    });
+
+    contactForm.addEventListener("submit", e => {
+      e.preventDefault();
+      const name = document.getElementById("contactName").value.trim();
+      const phone = document.getElementById("contactPhone").value.trim();
+      const message = document.getElementById("contactMessage").value.trim();
+
+      if (!name || !phone || !message) {
+        contactFeedback.textContent = "Por favor, preencha todos os campos.";
+        contactFeedback.className = "contact-feedback error";
+        return;
+      }
+
+      contactFeedback.textContent = "Enviando sua mensagem...";
+      contactFeedback.className = "contact-feedback";
+
+      setTimeout(() => {
+        contactFeedback.textContent = "Mensagem enviada com sucesso! Em breve entraremos em contato.";
+        contactFeedback.className = "contact-feedback success";
+        liveStatus.textContent = "Formulário de contato enviado.";
+        contactForm.reset();
+      }, 500);
+    });
+
+    document.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("currentYear").textContent = new Date().getFullYear();
+      showLoading("Carregando veículos do estoque...");
+      setTimeout(() => {
+        hideLoading();
+        renderVehicles(vehicles);
+        liveStatus.textContent = "Lista inicial de veículos carregada.";
+      }, 500);
+    });
+  </script>
+</body>
+</html>
